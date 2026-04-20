@@ -2,7 +2,8 @@
 
 A content-based movie recommender built with a Flask backend and a vanilla HTML/JS frontend. You search for a movie you like, and it gives you 5 similar movies along with their posters fetched from the TMDB API.
 
-![Movie Recommender System](screenshot.png)
+![Movie Recommender System]
+<img width="1919" height="828" alt="image" src="https://github.com/user-attachments/assets/15b293bc-bf98-411f-a66b-d9552c3e5316" />
 
 ## How it works
 
