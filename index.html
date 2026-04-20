@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Movie Recommender 🎬</title>
+
+    <style>
+      body {
+        font-family: Arial;
+        text-align: center;
+        background-color: #111;
+        color: white;
+      }
+
+      input {
+        padding: 10px;
+        width: 250px;
+      }
+
+      button {
+        padding: 10px;
+        margin-left: 10px;
+        cursor: pointer;
+      }
+
+      #suggestions {
+        background: #222;
+        max-width: 250px;
+        margin: auto;
+        text-align: left;
+        border-radius: 5px;
+      }
+
+      #suggestions div {
+        padding: 8px;
+        cursor: pointer;
+      }
+
+      #suggestions div:hover {
+        background-color: #444;
+      }
+
+      .movies {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+      }
+
+      .card {
+        width: 150px;
+      }
+
+      img {
+        width: 100%;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>🎬 Movie Recommender System</h1>
+
+    <input
+      type="text"
+      id="movie"
+      placeholder="Search movie..."
+      onkeyup="filterMovies()"
+    />
+    <button onclick="getRecommendations()">Show Recommendation</button>
+
+    <div id="suggestions"></div>
+
+    <div class="movies" id="result"></div>
+
+    <script>
+      let allMovies = [];
+
+      // 🔥 Load movie list once
+      async function loadMovies() {
+        let res = await fetch("http://127.0.0.1:5000/movies");
+        allMovies = await res.json();
+      }
+      loadMovies();
+
+      // 🔥 Autocomplete logic
+      function filterMovies() {
+        let input = document.getElementById("movie").value.toLowerCase();
+        let suggestionsDiv = document.getElementById("suggestions");
+
+        suggestionsDiv.innerHTML = "";
+
+        if (input.length === 0) return;
+
+        let filtered = allMovies
+          .filter((m) => m.toLowerCase().includes(input))
+          .slice(0, 8);
+
+        filtered.forEach((movie) => {
+          let div = document.createElement("div");
+          div.innerText = movie;
+
+          div.onclick = () => {
+            document.getElementById("movie").value = movie;
+            suggestionsDiv.innerHTML = "";
+          };
+
+          suggestionsDiv.appendChild(div);
+        });
+      }
+
+      // 🔥 Get recommendations
+      async function getRecommendations() {
+        let movie = document.getElementById("movie").value;
+
+        console.log("Sending movie:", movie); // 🔥
+
+        let response = await fetch("http://127.0.0.1:5000/recommend", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ movie: movie }),
+        });
+
+        let data = await response.json();
+
+        console.log("Received data:", data); // 🔥
+
+        let resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = "";
+
+        data.forEach((m) => {
+          let card = document.createElement("div");
+          card.className = "card";
+
+          card.innerHTML = `
+            <p>${m.title}</p>
+            <img src="${m.poster}" />
+        `;
+
+          resultDiv.appendChild(card);
+        });
+      }
+    </script>
+  </body>
+</html>
